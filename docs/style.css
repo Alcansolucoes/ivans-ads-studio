@@ -33,7 +33,7 @@ dl{display:grid;grid-template-columns:90px 1fr;gap:8px}dt{color:var(--mut)}dd{ma
 .itens>div{display:flex;align-items:center;gap:8px;margin:6px 0}
 .itens input,.itens textarea{flex:1;margin:0;min-width:0;resize:vertical}
 .itens small{color:var(--mut)}.itens small.erro{color:#dc2626}
-.itens button{width:auto;margin:0;padding:8px;background:none;color:var(--mut)}
+.itens button{width:auto;margin:0;padding:8px 4px;background:none;color:var(--mut)}
 .chips .itens{display:flex;flex-wrap:wrap;gap:8px}
 .chips .itens>div{margin:0;padding:4px 6px 4px 14px;border-radius:22px;background:#05966918;color:var(--v)}
 .chips.neg .itens>div{background:#dc262618;color:#dc2626}.chips .itens button{color:inherit;font-size:1.1rem;padding:4px 8px}
@@ -55,3 +55,9 @@ video,#videos img{width:100%;max-height:320px;border-radius:12px}
 #revisao{list-style:none;padding:0}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--borda);max-width:640px;margin:auto}
 nav button{margin:0;background:none;color:var(--mut);font-size:.82rem;padding:8px}nav button.ativa{color:var(--v)}
+.trafego{background:linear-gradient(150deg,#047857,#064e3b);color:#fff}
+.trafego>small{letter-spacing:2px;color:#a7f3d0}
+#tipos button{text-align:left;background:#ffffff14;border:1px solid #ffffff30;color:#fff;font-weight:400;padding:16px 20px;border-radius:20px}
+#tipos b{display:block;font-size:1.05rem}#tipos span{display:block;font-size:.92rem;opacity:.85}#tipos small{display:block;color:#facc15;margin-top:4px}
+#tipos button.ativa{background:#fff;color:#0f172a}#tipos button.ativa small{color:#047857}
+#dica-tipo{font-size:.88rem;margin:0}
