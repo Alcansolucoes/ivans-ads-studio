@@ -55,3 +55,9 @@ video,#videos img{width:100%;max-height:320px;border-radius:12px}
 #revisao{list-style:none;padding:0}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--borda);max-width:640px;margin:auto}
 nav button{margin:0;background:none;color:var(--mut);font-size:.82rem;padding:8px}nav button.ativa{color:var(--v)}
+.trafego{background:linear-gradient(150deg,#047857,#064e3b);color:#fff}
+.trafego>small{letter-spacing:2px;color:#a7f3d0}
+#tipos button{text-align:left;background:#ffffff14;border:1px solid #ffffff30;color:#fff;font-weight:400;padding:16px 20px;border-radius:20px}
+#tipos b{display:block;font-size:1.05rem}#tipos span{display:block;font-size:.92rem;opacity:.85}#tipos small{display:block;color:#facc15;margin-top:4px}
+#tipos button.ativa{background:#fff;color:#0f172a}#tipos button.ativa small{color:#047857}
+#dica-tipo{font-size:.88rem;margin:0}

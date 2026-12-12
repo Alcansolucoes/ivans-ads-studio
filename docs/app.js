@@ -22,7 +22,7 @@ function preencher(obj) {
 }
 
 function conferir() {
-  const pmax = $('tipo').value === 'pmax';
+  const pmax = ['pmax','video'].includes($('tipo').value);
   document.querySelectorAll('.so-pmax').forEach(e => e.hidden = !pmax);
   document.querySelectorAll('.so-pesquisa').forEach(e => e.hidden = pmax);
   const a = [];
@@ -80,7 +80,7 @@ $('gerar').onclick = async () => {
   if (!chave) { $('config').open = true; $('estado').textContent = 'Cole sua chave do Gemini.'; return; }
   if (!$('pedido').value.trim()) { $('estado').textContent = 'Fale ou digite o que quer anunciar.'; return; }
   const txt = { type: 'STRING' }, num = { type: 'NUMBER' }, lista = { type: 'ARRAY', items: txt };
-  const props = { tipo: { type: 'STRING', enum: ['pmax', 'pesquisa'] }, barbearia: txt, empresa: txt, servico: txt, local: txt, url: txt,
+  const props = { tipo: { type: 'STRING', enum: ['pesquisa', 'pmax', 'maps', 'video'] }, barbearia: txt, empresa: txt, servico: txt, local: txt, url: txt,
     orcamento: num, raio: num, ideias: lista, titulos: lista, longos: lista, descricoes: lista, temas: lista, publico: lista, keywords: lista, negativas: lista };
   const atuais = Object.fromEntries(['tipo','objetivo','preco','barbearia','servico','local','orcamento','raio','url'].map(i => [i, $(i).value]));
   const prompt = `Você é gestor de tráfego pago. Preencha uma campanha do Google Ads em português do Brasil a partir do direcionamento.
@@ -329,6 +329,7 @@ $('video').onchange = e => { const f = e.target.files[0]; if (f) player(URL.crea
 
 // ---------- CSV do Google Ads Editor ----------
 $('csv').onclick = () => {
+  if ($('tipo').value === 'video') return alert('YouTube / Display não sai em CSV. Crie no Google Ads e use os botões Copiar.');
   const pmax = $('tipo').value === 'pmax';
   const t = linhas('titulos'), d = linhas('descricoes'), l = linhas('longos'), k = linhas('keywords');
   const url = $('url').value.trim();
@@ -524,13 +525,36 @@ $('preco').addEventListener('input', () => {
 });
 $('servico').addEventListener('input', () => { renderServicos(); renderBanco(); });
 
+// ---------- Tipo de tráfego ----------
+const TIPOS = [
+  ['pesquisa', 'Rede de Pesquisa', 'Quem procura agora: "barbearia perto de mim".', 'Google Pesquisa', ''],
+  ['pmax', 'Performance Max', 'Uma campanha em tudo: Pesquisa, Maps, YouTube, Gmail.', 'Pesquisa · Maps · YouTube · Gmail · Discover', ''],
+  ['maps', 'Google Maps / Local', 'Visita na porta: Ligar e Rotas perto da filial.', 'Maps · Pesquisa local',
+    'O CSV sai como campanha de Pesquisa. No Google Ads, ligue o Perfil da Empresa (recurso de local) para aparecer no Maps.'],
+  ['video', 'YouTube / Display', 'Marca com foto e vídeo curto.', 'YouTube · Sites parceiros',
+    'Esse tipo não sai em CSV. Crie no Google Ads e use os textos (botões Copiar), as fotos e o vídeo daqui.']
+];
+function renderTipos() {
+  const atualTipo = $('tipo').value;
+  $('tipos').replaceChildren(...TIPOS.map(([id, nome, texto, onde]) => {
+    const b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('span'), o = document.createElement('small');
+    n.textContent = nome; t.textContent = texto; o.textContent = onde;
+    b.className = id === atualTipo ? 'ativa' : ''; b.setAttribute('aria-pressed', id === atualTipo);
+    b.append(n, t, o);
+    b.onclick = () => { preencher({ tipo: id }); };
+    return b;
+  }));
+  $('dica-tipo').textContent = TIPOS.find(t => t[0] === atualTipo)?.[4] || '';
+}
+
 // ---------- Início, revisão e botões ----------
 function atualizar() {
   $('avatar').textContent = ($('barbearia').value || 'I')[0].toUpperCase();
   $('r-tipo').textContent = $('tipo').selectedOptions[0].textContent;
+  renderTipos();
   $('r-servico').textContent = $('servico').value || '—';
   $('r-objetivo').textContent = $('objetivo').value;
-  const pmax = $('tipo').value === 'pmax';
+  const pmax = ['pmax','video'].includes($('tipo').value);
   const itens = [
     [linhas('titulos').length >= 3, '3 títulos ou mais'],
     [linhas('descricoes').length >= 2, '2 descrições ou mais'],
