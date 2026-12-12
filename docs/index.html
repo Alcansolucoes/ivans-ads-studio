@@ -3,93 +3,162 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#059669">
 <title>Ads Studio IA</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>Ads Studio IA</h1><p>Campanhas do Google para barbearia</p></header>
+<header>
+<span id="avatar">I</span>
+<div><h1 id="titulo">Início</h1><p id="subtitulo"></p></div>
+<button id="modo" aria-label="Modo claro ou escuro">🌙</button>
+</header>
 <main>
-<section class="larga">
-<h2>1. Diga o que quer anunciar</h2>
-<label>Fale ou digite o direcionamento<textarea id="pedido" rows="4" placeholder="Ex.: Quero Performance Max para corte infantil em Cafelândia, 20 reais por dia, raio de 5 km, foco em pais, pelo site https://..."></textarea></label>
-<div class="duas"><button id="falar" class="alt">🎤 Falar</button><button id="gerar">Preencher tudo</button></div>
-<p id="estado" role="status"></p>
-<div id="ideias"></div>
+
+<div class="tela" data-tela="inicio">
+<section>
+<h2>Sua barbearia</h2>
+<label>Nome<input id="barbearia"></label>
+<label>Endereço da unidade<input id="local"></label>
+<label>WhatsApp<input id="whatsapp" type="tel" placeholder="(45) 90000-0000"></label>
+<label>Instagram<input id="instagram" placeholder="@suabarbearia"></label>
+<div class="duas"><button id="abrirzap">WhatsApp</button><button id="abririnsta" class="borda">Instagram</button></div>
+</section>
+<h3>Criação rápida</h3>
+<div class="atalhos">
+<button data-ir="criar" data-tipo="pesquisa"><b>🔍</b>Pesquisa</button>
+<button data-ir="criar" data-tipo="pmax"><b>🚀</b>Perf. Max</button>
+<button data-ir="criativos"><b>🎨</b>Artes</button>
+<button data-ir="publicar"><b>📤</b>Publicar</button>
+</div>
+<section>
+<h2>📢 Rascunho atual</h2>
+<dl><dt>Tipo</dt><dd id="r-tipo"></dd><dt>Serviço</dt><dd id="r-servico"></dd><dt>Objetivo</dt><dd id="r-objetivo"></dd></dl>
+<div class="duas"><button data-ir="criar" class="borda">Continuar</button><button data-ir="publicar" class="escuro">Revisar e publicar</button></div>
+</section>
+<section>
 <details id="config"><summary>Chave do Gemini e meus dados salvos</summary>
 <label>Chave da API do Gemini<input id="chave" type="password" autocomplete="off"></label>
-<p class="nota">Crie em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Ela fica só neste navegador. O uso pode ser cobrado pelo Google.</p>
+<p class="nota">Crie em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Fica só neste navegador. O uso pode ser cobrado pelo Google.</p>
 <label>Modelo<input id="modelo" value="gemini-3.8-flash"></label>
-<label class="btn alt">Importar meus dados (.json)<input type="file" id="importar" accept=".json" hidden></label>
+<label class="btn borda">Importar meus dados (.json)<input type="file" id="importar" accept=".json" hidden></label>
 <div id="salvas"></div>
 </details>
 </section>
-
-<section>
-<h2>2. Campanha (tudo editável)</h2>
-<label>Tipo<select id="tipo"><option value="pmax">Performance Max</option><option value="pesquisa">Rede de Pesquisa</option></select></label>
-<label>Barbearia<input id="barbearia"></label>
-<label>Nome da empresa no anúncio (25 letras)<input id="empresa"></label>
-<label>Serviço<input id="servico"></label>
-<label>Cidade / bairro<input id="local"></label>
-<div class="duas">
-<label>Orçamento por dia (R$)<input id="orcamento" type="number" min="1" value="10"></label>
-<label>Raio (km)<input id="raio" type="number" min="1" value="5"></label>
 </div>
+
+<div class="tela" data-tela="criar">
+<section>
+<h2>🎤 Diga o que quer anunciar</h2>
+<textarea id="pedido" rows="3" placeholder="Ex.: Performance Max para corte infantil, 20 reais por dia, foco em pais"></textarea>
+<div class="duas"><button id="falar" class="borda">🎤 Falar</button><button id="gerar">✨ Preencher tudo</button></div>
+<p id="estado" role="status"></p>
+<div id="ideias"></div>
+</section>
+<section>
+<h2>Passo 1 · Tráfego</h2>
+<label>Tipo de campanha<select id="tipo"><option value="pmax">Performance Max</option><option value="pesquisa">Rede de Pesquisa</option></select></label>
+<label>Objetivo<select id="objetivo"><option>Atrair clientes locais no WhatsApp</option><option>Reconhecimento de marca</option><option>Receber ligações</option><option>Levar visitas à loja</option></select></label>
+<div class="duas"><label>Orçamento por dia (R$)<input id="orcamento" type="number" min="1" value="10"></label><label>Raio (km)<input id="raio" type="number" min="1" value="5"></label></div>
 <label>Seu site (URL final)<input id="url" type="url" placeholder="https://..."></label>
-<label>Títulos (um por linha, até 15, 30 letras)<textarea id="titulos" rows="8"></textarea></label>
-<label class="so-pmax">Títulos longos (até 5, 90 letras)<textarea id="longos" rows="4"></textarea></label>
-<label>Descrições (90 letras)<textarea id="descricoes" rows="5"></textarea></label>
-<label class="so-pmax">Temas de pesquisa<textarea id="temas" rows="4"></textarea></label>
-<label class="so-pmax">Público sugerido<textarea id="publico" rows="3"></textarea></label>
-<label class="so-pesquisa">Palavras-chave<textarea id="keywords" rows="6"></textarea></label>
-<label>Palavras negativas<textarea id="negativas" rows="4"></textarea></label>
+<label class="so-pmax">Nome da empresa no anúncio (25 letras)<input id="empresa"></label>
+</section>
+<section>
+<h2>✨ Passo 2 · Serviço e modelos prontos</h2>
+<p class="nota">Toque num serviço: público, palavras, negativas e textos preenchem sozinhos.</p>
+<div id="servicos"></div>
+<label>Serviço<input id="servico"></label>
+<label>Preço do serviço (R$)<input id="preco" inputmode="decimal" placeholder="Ex.: 35,00"></label>
+<p id="aplicado" class="ok" hidden></p>
+</section>
+<section id="banco" hidden>
+<h2>💡 Ideias para <span id="banco-nome"></span></h2>
+<p class="nota">Toque numa ideia para adicionar. Nada do que você escreveu é apagado.</p>
+<div id="banco-itens"></div>
+</section>
+<section>
+<div class="lista" data-de="publico" data-nome="Público e interesses"></div>
+<div class="lista chips" data-de="keywords" data-nome="Palavras-chave"></div>
+<div class="lista chips so-pmax" data-de="temas" data-nome="Temas de pesquisa"></div>
+<div class="lista chips neg" data-de="negativas" data-nome="Palavras negativas"></div>
+</section>
+<section>
+<div class="lista" data-de="titulos" data-nome="Títulos" data-max="30"></div>
+<div class="lista so-pmax" data-de="longos" data-nome="Títulos longos" data-max="90"></div>
+<div class="lista" data-de="descricoes" data-nome="Descrições" data-max="90"></div>
 <p id="avisos" class="erro"></p>
 </section>
+<textarea id="titulos" hidden></textarea><textarea id="longos" hidden></textarea><textarea id="descricoes" hidden></textarea>
+<textarea id="temas" hidden></textarea><textarea id="publico" hidden></textarea><textarea id="keywords" hidden></textarea><textarea id="negativas" hidden></textarea>
+</div>
 
-<section>
-<h2>3. Imagens (até 3)</h2>
-<label class="btn alt">Subir imagens<input type="file" id="fotos" accept="image/*" multiple hidden></label>
+<div class="tela" data-tela="criativos">
+<section class="estudio">
+<small>PASSO 3 · ESTÚDIO DE FOTO</small>
+<h2>Monte a arte do anúncio</h2>
+<label class="solta">📷 Subir fotos (até 3)<input type="file" id="fotos" accept="image/*" multiple hidden></label>
 <div id="miniaturas"></div>
+</section>
+<section>
+<h2>Tema da arte</h2>
+<div id="temas-arte"></div>
+<label>Chamada da arte<input id="chamada" maxlength="50" placeholder="BARBEARIA FIM DE ANO"></label>
+<label>Tag amarela<input id="tag" maxlength="30" placeholder="Em branco mostra serviço e preço"></label>
+<label class="marca"><input type="checkbox" id="mostrartag" checked> Mostrar a tag na arte</label>
+<label class="marca"><input type="checkbox" id="mostrarlogo" checked> Mostrar logo ou nome na arte</label>
+</section>
+<section>
+<h2>Preview do formato</h2>
+<div id="abas">
+<button data-f="1080x1080">Feed 1:1</button><button data-f="1080x1920">Stories 9:16</button><button data-f="pesquisa">Pesquisa/Maps</button>
+</div>
+<div id="busca" hidden><p class="nota">🔍 <span id="b-termo"></span></p><div><canvas id="b-foto" width="200" height="200"></canvas><div><small>Patrocinado · <span id="b-nome"></span></small><h4 id="b-titulo"></h4><p id="b-desc"></p></div></div></div>
+<div id="arte-area"><canvas id="tela"></canvas><p class="nota">Arraste a foto para enquadrar.</p><button id="baixar">Baixar arte</button></div>
 <div id="editor" hidden>
-<canvas id="tela"></canvas>
-<p class="nota">Arraste a foto no quadro para enquadrar.</p>
 <p id="pequena" class="erro"></p>
-<label>Formato<select id="formato">
-<option value="1200x628">Paisagem 1,91:1 (1200×628) obrigatório</option>
-<option value="1200x1200">Quadrado 1:1 (1200×1200) obrigatório</option>
-<option value="960x1200">Retrato 4:5 (960×1200)</option></select></label>
+<details><summary>Ajustar foto</summary>
 <label>Zoom<input type="range" id="zoom" min="1" max="3" step="0.01"></label>
 <label>Posição horizontal<input type="range" id="x" min="0" max="1" step="0.01"></label>
 <label>Posição vertical<input type="range" id="y" min="0" max="1" step="0.01"></label>
 <label>Brilho<input type="range" id="brilho" min="0.5" max="1.5" step="0.01"></label>
 <label>Contraste<input type="range" id="contraste" min="0.5" max="1.5" step="0.01"></label>
 <label>Saturação<input type="range" id="saturacao" min="0" max="2" step="0.01"></label>
-<label>Texto sobre a imagem<input id="texto" maxlength="60"></label>
-<p class="nota">O Google costuma reprovar imagens de anúncio com muito texto. Prefira a foto limpa.</p>
-<div class="duas"><button id="girar" class="alt">Girar 90°</button><button id="remover" class="alt">Remover</button></div>
-<button id="baixar">Baixar este formato</button>
-<button id="todos" class="alt">Baixar os 3 formatos</button>
+<div class="duas"><button id="girar" class="borda">Girar 90°</button><button id="remover" class="borda">Remover</button></div>
+</details>
+<h3>Performance Max (foto limpa, sem texto)</h3>
+<p class="nota">1200×628, 1200×1200 e 960×1200.</p>
+<button id="todos" class="escuro">Baixar os 3 tamanhos</button>
 </div>
-<h3>Logo (obrigatório na Performance Max)</h3>
-<label class="btn alt">Subir logo<input type="file" id="logo" accept="image/*" hidden></label>
-<div id="logos" class="duas" hidden><button id="logo1">Logo 1:1</button><button id="logo4">Logo 4:1</button></div>
+<label class="btn borda">Subir logo<input type="file" id="logo" accept="image/*" hidden></label>
+<div id="logos" class="duas" hidden><button id="logo1" class="borda">Baixar logo 1:1</button><button id="logo4" class="borda">Baixar logo 4:1</button></div>
 </section>
-
 <section>
-<h2>4. Vídeos (opcional, mínimo 10 s)</h2>
+<h2>Vídeos (opcional, mínimo 10 s)</h2>
 <label>Link do YouTube ou de um arquivo .mp4<input id="link" type="url" placeholder="https://youtu.be/..."></label>
-<button id="addlink" class="alt">Carregar link</button>
-<label class="btn alt">Importar vídeo<input type="file" id="video" accept="video/*" hidden></label>
+<button id="addlink" class="borda">Carregar link</button>
+<label class="btn borda">Importar vídeo<input type="file" id="video" accept="video/*" hidden></label>
 <div id="videos"></div>
 <p class="nota">Só os links do YouTube entram no CSV. Vídeo importado serve para conferir: envie-o ao YouTube ou à biblioteca do Google Ads. Sem vídeo, o Google pode gerar um automaticamente.</p>
 </section>
 
-<section class="larga">
-<h2>5. Levar para o Google Ads</h2>
-<button id="csv">Baixar CSV para o Google Ads Editor</button>
-<p class="nota">A campanha sai pausada. No Editor: Conta → Importar → De arquivo, e confira as colunas. Envie as imagens e o logo, e defina local, raio e lances antes de ativar. Este app não publica nem cobra nada.</p>
+</div>
+
+<div class="tela" data-tela="publicar">
+<section>
+<h2>Revisão</h2>
+<ul id="revisao"></ul>
 </section>
+<section>
+<h2>📤 Levar para o Google Ads</h2>
+<button id="csv">Baixar CSV para o Google Ads Editor</button>
+<p class="nota">A campanha sai pausada. No Editor: Conta → Importar → De arquivo, e confira as colunas. Envie imagens e logo, e defina local, raio e lances antes de ativar. Este app não publica nem cobra nada.</p>
+</section>
+</div>
 </main>
+<nav>
+<button data-ir="inicio"><b>🏠</b>Início</button><button data-ir="criar"><b>➕</b>Criar</button><button data-ir="criativos"><b>🎨</b>Criativos</button><button data-ir="publicar"><b>🚀</b>Publicar</button>
+</nav>
+<script src="modelos.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
