@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ads Studio IA</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Ads Studio IA</h1><p>Campanhas do Google para barbearia</p></header>
+<main>
+<section class="larga">
+<h2>1. Diga o que quer anunciar</h2>
+<label>Fale ou digite o direcionamento<textarea id="pedido" rows="4" placeholder="Ex.: Quero Performance Max para corte infantil em Cafelândia, 20 reais por dia, raio de 5 km, foco em pais, pelo site https://..."></textarea></label>
+<div class="duas"><button id="falar" class="alt">🎤 Falar</button><button id="gerar">Preencher tudo</button></div>
+<p id="estado" role="status"></p>
+<div id="ideias"></div>
+<details id="config"><summary>Chave do Gemini e meus dados salvos</summary>
+<label>Chave da API do Gemini<input id="chave" type="password" autocomplete="off"></label>
+<p class="nota">Crie em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Ela fica só neste navegador. O uso pode ser cobrado pelo Google.</p>
+<label>Modelo<input id="modelo" value="gemini-3.8-flash"></label>
+<label class="btn alt">Importar meus dados (.json)<input type="file" id="importar" accept=".json" hidden></label>
+<div id="salvas"></div>
+</details>
+</section>
+
+<section>
+<h2>2. Campanha (tudo editável)</h2>
+<label>Tipo<select id="tipo"><option value="pmax">Performance Max</option><option value="pesquisa">Rede de Pesquisa</option></select></label>
+<label>Barbearia<input id="barbearia"></label>
+<label>Nome da empresa no anúncio (25 letras)<input id="empresa"></label>
+<label>Serviço<input id="servico"></label>
+<label>Cidade / bairro<input id="local"></label>
+<div class="duas">
+<label>Orçamento por dia (R$)<input id="orcamento" type="number" min="1" value="10"></label>
+<label>Raio (km)<input id="raio" type="number" min="1" value="5"></label>
+</div>
+<label>Seu site (URL final)<input id="url" type="url" placeholder="https://..."></label>
+<label>Títulos (um por linha, até 15, 30 letras)<textarea id="titulos" rows="8"></textarea></label>
+<label class="so-pmax">Títulos longos (até 5, 90 letras)<textarea id="longos" rows="4"></textarea></label>
+<label>Descrições (90 letras)<textarea id="descricoes" rows="5"></textarea></label>
+<label class="so-pmax">Temas de pesquisa<textarea id="temas" rows="4"></textarea></label>
+<label class="so-pmax">Público sugerido<textarea id="publico" rows="3"></textarea></label>
+<label class="so-pesquisa">Palavras-chave<textarea id="keywords" rows="6"></textarea></label>
+<label>Palavras negativas<textarea id="negativas" rows="4"></textarea></label>
+<p id="avisos" class="erro"></p>
+</section>
+
+<section>
+<h2>3. Imagens (até 3)</h2>
+<label class="btn alt">Subir imagens<input type="file" id="fotos" accept="image/*" multiple hidden></label>
+<div id="miniaturas"></div>
+<div id="editor" hidden>
+<canvas id="tela"></canvas>
+<p class="nota">Arraste a foto no quadro para enquadrar.</p>
+<p id="pequena" class="erro"></p>
+<label>Formato<select id="formato">
+<option value="1200x628">Paisagem 1,91:1 (1200×628) obrigatório</option>
+<option value="1200x1200">Quadrado 1:1 (1200×1200) obrigatório</option>
+<option value="960x1200">Retrato 4:5 (960×1200)</option></select></label>
+<label>Zoom<input type="range" id="zoom" min="1" max="3" step="0.01"></label>
+<label>Posição horizontal<input type="range" id="x" min="0" max="1" step="0.01"></label>
+<label>Posição vertical<input type="range" id="y" min="0" max="1" step="0.01"></label>
+<label>Brilho<input type="range" id="brilho" min="0.5" max="1.5" step="0.01"></label>
+<label>Contraste<input type="range" id="contraste" min="0.5" max="1.5" step="0.01"></label>
+<label>Saturação<input type="range" id="saturacao" min="0" max="2" step="0.01"></label>
+<label>Texto sobre a imagem<input id="texto" maxlength="60"></label>
+<p class="nota">O Google costuma reprovar imagens de anúncio com muito texto. Prefira a foto limpa.</p>
+<div class="duas"><button id="girar" class="alt">Girar 90°</button><button id="remover" class="alt">Remover</button></div>
+<button id="baixar">Baixar este formato</button>
+<button id="todos" class="alt">Baixar os 3 formatos</button>
+</div>
+<h3>Logo (obrigatório na Performance Max)</h3>
+<label class="btn alt">Subir logo<input type="file" id="logo" accept="image/*" hidden></label>
+<div id="logos" class="duas" hidden><button id="logo1">Logo 1:1</button><button id="logo4">Logo 4:1</button></div>
+</section>
+
+<section>
+<h2>4. Vídeos (opcional, mínimo 10 s)</h2>
+<label>Link do YouTube ou de um arquivo .mp4<input id="link" type="url" placeholder="https://youtu.be/..."></label>
+<button id="addlink" class="alt">Carregar link</button>
+<label class="btn alt">Importar vídeo<input type="file" id="video" accept="video/*" hidden></label>
+<div id="videos"></div>
+<p class="nota">Só os links do YouTube entram no CSV. Vídeo importado serve para conferir: envie-o ao YouTube ou à biblioteca do Google Ads. Sem vídeo, o Google pode gerar um automaticamente.</p>
+</section>
+
+<section class="larga">
+<h2>5. Levar para o Google Ads</h2>
+<button id="csv">Baixar CSV para o Google Ads Editor</button>
+<p class="nota">A campanha sai pausada. No Editor: Conta → Importar → De arquivo, e confira as colunas. Envie as imagens e o logo, e defina local, raio e lances antes de ativar. Este app não publica nem cobra nada.</p>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
