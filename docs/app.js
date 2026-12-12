@@ -102,6 +102,7 @@ Não invente preços, promoções, prêmios, endereços nem promessas.`;
       })
     });
     const res = await r.json();
+    if (r.status === 429) throw new Error('sua chave da API está sem cota. A assinatura do app Gemini não vale para a chave: ative o faturamento no Google AI Studio ou tente amanhã.');
     if (!r.ok) throw new Error(res.error?.message || r.status);
     const { ideias, ...out } = JSON.parse(res.candidates[0].content.parts.filter(p => !p.thought).map(p => p.text || '').join(''));
     const ul = document.createElement('ul');
