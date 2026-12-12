@@ -476,6 +476,9 @@ $('gerarfoto').onclick = async () => {
   try {
     let { r, j } = await chamar(true);
     if (r.status === 400) ({ r, j } = await chamar(false));
+    if (r.status === 429) throw new Error(/limit: 0\b/.test(j.error?.message)
+      ? 'sua chave está no plano grátis, que não inclui gerar imagem por aqui. Use "Criar no app Gemini" ou ative o faturamento no Google AI Studio.'
+      : 'limite de uso atingido. Tente mais tarde.');
     if (!r.ok) throw new Error(j.error?.message || r.status);
     const parte = j.candidates?.[0]?.content?.parts?.filter(p => p.inlineData && !p.thought).pop();
     if (!parte) throw new Error('O Gemini não devolveu imagem. Mude a descrição e tente de novo.');
@@ -487,6 +490,14 @@ $('gerarfoto').onclick = async () => {
     aviso('Foto criada. Ela está no estúdio acima.');
   } catch (err) { aviso('Erro: ' + err.message); }
   finally { $('gerarfoto').disabled = false; }
+};
+
+$('appgemini').onclick = () => {
+  const pedido = $('fotopedido').value.trim();
+  if (!pedido) return $('fotoestado').textContent = 'Descreva a foto que você quer.';
+  copiar(`Crie uma imagem: ${pedido}. Fotografia realista para anúncio de barbearia, proporção ${$('proporcao').value}, sem texto e sem logotipo.`, $('appgemini'));
+  open('https://gemini.google.com/app', '_blank', 'noopener');
+  $('fotoestado').textContent = 'Descrição copiada. Cole no Gemini, baixe a imagem e volte aqui em "Adicionar fotos".';
 };
 
 // ---------- Serviços e banco de ideias ----------
