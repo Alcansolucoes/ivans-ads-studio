@@ -11,6 +11,7 @@
 <header>
 <span id="avatar">I</span>
 <div><h1 id="titulo">Início</h1><p id="subtitulo"></p></div>
+<button id="salvar" aria-label="Salvar campanha">💾</button>
 <button id="modo" aria-label="Modo claro ou escuro">🌙</button>
 </header>
 <main>
@@ -23,6 +24,14 @@
 <label>WhatsApp<input id="whatsapp" type="tel" placeholder="(45) 90000-0000"></label>
 <label>Instagram<input id="instagram" placeholder="@suabarbearia"></label>
 <div class="duas"><button id="abrirzap">WhatsApp</button><button id="abririnsta" class="borda">Instagram</button></div>
+</section>
+<section>
+<h2>💾 Minhas campanhas</h2>
+<div class="duas"><button id="salvar2">Salvar</button><button id="salvarnova" class="borda">Salvar como nova</button></div>
+<button id="novacampanha" class="borda">➕ Começar outra campanha</button>
+<p id="salvo" class="ok" hidden></p>
+<div id="campanhas"></div>
+<p class="nota">Ficam salvas só neste celular e navegador. Limpar os dados do navegador apaga tudo. Vídeos importados do aparelho não são guardados.</p>
 </section>
 <h3>Criação rápida</h3>
 <div class="atalhos">
@@ -63,7 +72,7 @@
 </section>
 <section>
 <h2>Detalhes</h2>
-<label hidden>Tipo de campanha<select id="tipo"><option value="maps">Google Maps / Local</option><option value="video">YouTube / Display</option><option value="pmax">Performance Max</option><option value="pesquisa">Rede de Pesquisa</option></select></label>
+<label hidden>Tipo de campanha<select id="tipo"><option value="maps">Google Maps / Local</option><option value="video">YouTube / Display</option><option value="pmax" selected>Performance Max</option><option value="pesquisa">Rede de Pesquisa</option></select></label>
 <label>Objetivo<select id="objetivo"><option>Atrair clientes locais no WhatsApp</option><option>Reconhecimento de marca</option><option>Receber ligações</option><option>Levar visitas à loja</option></select></label>
 <div class="duas"><label>Orçamento por dia (R$)<input id="orcamento" type="number" min="1" value="10"></label><label>Raio (km)<input id="raio" type="number" min="1" value="5"></label></div>
 <label>Seu site (URL final)<input id="url" type="url" placeholder="https://..."></label>
@@ -102,8 +111,9 @@
 <section class="estudio">
 <small>PASSO 3 · ESTÚDIO DE FOTO</small>
 <h2>Monte a arte do anúncio</h2>
-<label class="solta">📷 Subir fotos (até 3)<input type="file" id="fotos" accept="image/*" multiple hidden></label>
+<label class="solta">📷 Adicionar fotos (até 20)<input type="file" id="fotos" accept="image/*" multiple hidden></label>
 <div id="miniaturas"></div>
+<div id="acoes-fotos" class="duas" hidden><button id="remover" class="borda">🗑 Excluir selecionada</button><button id="removertodas" class="borda">Excluir todas</button></div>
 </section>
 <section>
 <h2>✨ Gerar foto com IA</h2>
@@ -139,7 +149,7 @@
 <label>Brilho<input type="range" id="brilho" min="0.5" max="1.5" step="0.01"></label>
 <label>Contraste<input type="range" id="contraste" min="0.5" max="1.5" step="0.01"></label>
 <label>Saturação<input type="range" id="saturacao" min="0" max="2" step="0.01"></label>
-<div class="duas"><button id="girar" class="borda">Girar 90°</button><button id="remover" class="borda">Remover</button></div>
+<button id="girar" class="borda">Girar 90°</button>
 </details>
 <h3>Performance Max (foto limpa, sem texto)</h3>
 <p class="nota">1200×628, 1200×1200 e 960×1200.</p>

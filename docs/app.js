@@ -135,6 +135,7 @@ else {
 
 // ---------- Imagens ----------
 const fotos = []; let atual = -1;
+const MAX_FOTOS = 20;
 const AJUSTES = ['zoom','x','y','brilho','contraste','saturacao'];
 const novo = img => ({ img, zoom: 1, x: .5, y: .5, brilho: 1, contraste: 1, saturacao: 1, giro: 0 });
 const temas = { ouro: ['Ouro Clássico', '#06281c', '#8a6d1f'], verde: ['Verde Barber', '#064e3b', '#059669'], noite: ['Noite Premium', '#0b0b0c', '#3a2c0f'] };
@@ -143,8 +144,8 @@ let tema = 'noite', formato = '1080x1080', logo = null;
 $('fotos').onchange = async e => {
   const arquivos = [...e.target.files];
   e.target.value = '';
-  if (fotos.length + arquivos.length > 3) alert('São no máximo 3 imagens.');
-  for (const f of arquivos.slice(0, 3 - fotos.length)) {
+  if (fotos.length + arquivos.length > MAX_FOTOS) alert(`São no máximo ${MAX_FOTOS} imagens.`);
+  for (const f of arquivos.slice(0, MAX_FOTOS - fotos.length)) {
     const img = new Image();
     img.src = URL.createObjectURL(f);
     try { await img.decode(); fotos.push(novo(img)); } catch { alert('Imagem não suportada: ' + f.name); }
@@ -158,8 +159,12 @@ function abrir(i) {
   $('miniaturas').replaceChildren(...fotos.map((f, n) => {
     const m = document.createElement('img');
     m.src = f.img.src; m.alt = 'Imagem ' + (n + 1); m.className = n === i ? 'ativa' : ''; m.onclick = () => abrir(n);
-    return m;
+    const caixa = document.createElement('div'), x = document.createElement('button');
+    x.textContent = '×'; x.setAttribute('aria-label', 'Excluir imagem ' + (n + 1)); x.onclick = () => excluirFoto(n);
+    caixa.append(m, x);
+    return caixa;
   }));
+  $('acoes-fotos').hidden = !fotos.length;
   if (i >= 0) {
     AJUSTES.forEach(k => $(k).value = fotos[i][k]);
     const img = fotos[i].img;
@@ -230,7 +235,12 @@ function desenhar() {
 
 AJUSTES.forEach(k => $(k).addEventListener('input', () => { fotos[atual][k] = Number($(k).value); desenhar(); }));
 $('girar').onclick = () => { fotos[atual].giro = (fotos[atual].giro + 90) % 360; desenhar(); };
-$('remover').onclick = () => { fotos.splice(atual, 1); abrir(fotos.length - 1); };
+function excluirFoto(n) {
+  if (!confirm('Excluir esta foto?')) return;
+  fotos.splice(n, 1); abrir(Math.min(n, fotos.length - 1));
+}
+$('remover').onclick = () => excluirFoto(atual);
+$('removertodas').onclick = () => { if (confirm('Excluir todas as fotos?')) { fotos.length = 0; abrir(-1); } };
 ['chamada','tag','mostrartag','mostrarlogo'].forEach(k => $(k).addEventListener('input', desenhar));
 document.querySelectorAll('#abas button').forEach(b => b.onclick = () => { formato = b.dataset.f; desenhar(); });
 function escolherTema(t) {
@@ -449,7 +459,7 @@ $('gerarfoto').onclick = async () => {
   const chave = $('chave').value.trim(), pedido = $('fotopedido').value.trim();
   if (!chave) return aviso('Cole sua chave do Gemini na aba Início.');
   if (!pedido) return aviso('Descreva a foto que você quer.');
-  if (fotos.length >= 3) return aviso('Já há 3 fotos. Remova uma antes.');
+  if (fotos.length >= MAX_FOTOS) return aviso('Limite de fotos atingido. Exclua uma antes.');
   const base = $('usarbase').checked;
   if (base && !fotos[atual]) return aviso('Suba ou selecione uma foto para editar.');
   const parts = [{ text: `${pedido}. Fotografia realista para anúncio de barbearia, sem texto, sem logotipo e sem marca d'água desenhada.` }];
@@ -471,7 +481,7 @@ $('gerarfoto').onclick = async () => {
     const img = new Image();
     img.src = `data:${parte.inlineData.mimeType};base64,${parte.inlineData.data}`;
     await img.decode();
-    if (fotos.length >= 3) throw new Error('Já há 3 fotos.');
+    if (fotos.length >= MAX_FOTOS) throw new Error('Limite de fotos atingido.');
     fotos.push(novo(img)); abrir(fotos.length - 1);
     aviso('Foto criada. Ela está no estúdio acima.');
   } catch (err) { aviso('Erro: ' + err.message); }
@@ -581,6 +591,115 @@ const modo = m => { document.documentElement.dataset.modo = m; $('modo').textCon
 $('modo').onclick = () => { const m = document.documentElement.dataset.modo === 'escuro' ? 'claro' : 'escuro'; modo(m); gravar('ads_modo', m); };
 modo(ler('ads_modo') || 'claro');
 
+// ---------- Campanhas salvas (IndexedDB: guarda também as fotos) ----------
+let idAtual = null;
+const banco = () => new Promise((ok, erro) => {
+  const p = indexedDB.open('ads-studio', 1);
+  p.onupgradeneeded = () => p.result.createObjectStore('campanhas', { keyPath: 'id' });
+  p.onsuccess = () => ok(p.result); p.onerror = () => erro(p.error);
+});
+async function guardar(modo, acao) {
+  const db = await banco();
+  return new Promise((ok, erro) => {
+    const t = db.transaction('campanhas', modo), pedido = acao(t.objectStore('campanhas'));
+    t.oncomplete = () => { db.close(); ok(pedido.result); };
+    t.onabort = t.onerror = () => { db.close(); erro(t.error); };
+  });
+}
+const paraBlob = (img, tipo) => new Promise(ok => {
+  const c = document.createElement('canvas'), s = Math.min(1, 2048 / Math.max(img.naturalWidth, img.naturalHeight));
+  c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  c.toBlob(ok, tipo, .92);
+});
+async function deBlob(blob) {
+  const img = new Image(); img.src = URL.createObjectURL(blob); await img.decode(); return img;
+}
+const NAO_SALVAR = ['modelo', 'modelofoto'];
+const DA_CAMPANHA = ['pedido','servico','preco','chamada','tag','fotopedido','titulos','longos','descricoes','temas','publico','keywords','negativas'];
+
+async function salvarCampanha(comoNova) {
+  try {
+    let antiga = !comoNova && idAtual ? await guardar('readonly', s => s.get(idAtual)) : null;
+    const sugestao = antiga?.nome || `${$('servico').value || 'Campanha'} - ${new Date().toLocaleDateString('pt-BR')}`;
+    const nome = antiga ? antiga.nome : prompt('Nome da campanha:', sugestao)?.trim();
+    if (!nome) return;
+    const imagens = [];
+    for (const f of fotos) {
+      f.blob ||= await paraBlob(f.img, 'image/jpeg');
+      const { img, ...ajustes } = f;
+      imagens.push(ajustes);
+    }
+    const registro = {
+      id: antiga?.id || String(Date.now()), nome, data: Date.now(), tema,
+      campos: Object.fromEntries(CAMPOS.filter(c => !NAO_SALVAR.includes(c)).map(c => [c, $(c).value])),
+      mostrartag: $('mostrartag').checked, mostrarlogo: $('mostrarlogo').checked,
+      youtube: [...youtube], fotos: imagens, logo: logo ? await paraBlob(logo, 'image/png') : null
+    };
+    await guardar('readwrite', s => s.put(registro));
+    idAtual = registro.id;
+    $('salvo').hidden = false; $('salvo').textContent = `✓ "${nome}" salva.`;
+    await listarCampanhas();
+    const botao = $('salvar'); botao.textContent = '✓'; setTimeout(() => botao.textContent = '💾', 1500);
+  } catch (err) { alert('Não consegui salvar: ' + (err?.message || 'armazenamento indisponível')); }
+}
+
+function limparMidia() {
+  fotos.length = 0; youtube.length = 0; $('videos').replaceChildren(); $('ideias').replaceChildren();
+  $('aplicado').hidden = true; $('estado').textContent = $('fotoestado').textContent = '';
+  ultimoModelo = null;
+}
+
+async function abrirCampanha(id) {
+  if (!confirm('Abrir esta campanha? O que não foi salvo na tela atual será perdido.')) return;
+  try {
+    const r = await guardar('readonly', s => s.get(id));
+    const imagens = [];
+    for (const { blob, ...ajustes } of r.fotos) imagens.push({ ...ajustes, blob, img: await deBlob(blob) });
+    const logoSalvo = r.logo ? await deBlob(r.logo) : null;
+    limparMidia();
+    preencher(r.campos);
+    $('mostrartag').checked = r.mostrartag; $('mostrarlogo').checked = r.mostrarlogo;
+    fotos.push(...imagens);
+    logo = logoSalvo; $('logos').hidden = !logo;
+    for (const v of r.youtube) { $('link').value = 'https://youtu.be/' + v; $('addlink').onclick(); }
+    idAtual = r.id;
+    escolherTema(r.tema); abrir(fotos.length ? 0 : -1); conferir();
+    ir('criar');
+  } catch (err) { alert('Não consegui abrir: ' + (err?.message || 'erro')); }
+}
+
+async function listarCampanhas() {
+  let todas = [];
+  try { todas = await guardar('readonly', s => s.getAll()); } catch {}
+  $('campanhas').replaceChildren(...todas.sort((a, b) => b.data - a.data).map(r => {
+    const item = document.createElement('div'), info = document.createElement('p'), n = document.createElement('b'), d = document.createElement('small');
+    const abrirB = document.createElement('button'), apagar = document.createElement('button'), botoes = document.createElement('div');
+    n.textContent = r.nome; d.textContent = ` · ${new Date(r.data).toLocaleDateString('pt-BR')} · ${r.fotos.length} foto(s)`;
+    info.append(n, d);
+    abrirB.textContent = 'Abrir'; abrirB.onclick = () => abrirCampanha(r.id);
+    apagar.textContent = '🗑 Excluir'; apagar.className = 'borda';
+    apagar.onclick = async () => {
+      if (!confirm(`Excluir a campanha salva "${r.nome}"?`)) return;
+      await guardar('readwrite', s => s.delete(r.id));
+      if (idAtual === r.id) idAtual = null;
+      $('salvo').hidden = true; listarCampanhas();
+    };
+    botoes.className = 'duas'; botoes.append(abrirB, apagar);
+    item.className = 'salva'; item.append(info, botoes);
+    return item;
+  }));
+}
+
+$('salvar').onclick = $('salvar2').onclick = () => salvarCampanha(false);
+$('salvarnova').onclick = () => salvarCampanha(true);
+$('novacampanha').onclick = () => {
+  if (!confirm('Começar outra campanha? Salve antes o que quiser guardar. Os dados da barbearia continuam.')) return;
+  limparMidia(); idAtual = null; $('salvo').hidden = true;
+  preencher(Object.fromEntries(DA_CAMPANHA.map(c => [c, ''])));
+  abrir(-1); ir('criar');
+};
+
 // preencher() passa a atualizar também as listas e cartões
 const preencherBase = preencher;
 preencher = obj => { preencherBase(obj); renderListas(); renderServicos(); renderBanco(); };
@@ -589,3 +708,4 @@ renderListas(); renderServicos(); renderBanco();
 escolherTema(temas[ler('ads_tema')] ? ler('ads_tema') : 'noite');
 conferir();
 ir('inicio');
+listarCampanhas();
