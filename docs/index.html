@@ -100,6 +100,16 @@
 <div id="miniaturas"></div>
 </section>
 <section>
+<h2>✨ Gerar foto com IA</h2>
+<label>Descreva a foto<textarea id="fotopedido" rows="3" placeholder="Ex.: cadeira de barbeiro clássica em salão elegante, luz quente"></textarea></label>
+<label>Formato<select id="proporcao"><option value="1:1">Quadrado 1:1</option><option value="16:9">Paisagem 16:9</option><option value="4:5">Retrato 4:5</option><option value="9:16">Stories 9:16</option></select></label>
+<label class="marca"><input type="checkbox" id="usarbase"> Editar a foto selecionada</label>
+<button id="gerarfoto">Gerar foto</button>
+<p id="fotoestado" role="status"></p>
+<label>Modelo de imagem<input id="modelofoto" value="gemini-nano-banana-2.1"></label>
+<p class="nota">Usa a chave salva em Início. A geração de imagem costuma ser cobrada pelo Google, mesmo quando o texto é grátis. Não apresente foto criada por IA como um corte feito na sua barbearia.</p>
+</section>
+<section>
 <h2>Tema da arte</h2>
 <div id="temas-arte"></div>
 <label>Chamada da arte<input id="chamada" maxlength="50" placeholder="BARBEARIA FIM DE ANO"></label>
