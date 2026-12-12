@@ -2,6 +2,9 @@
 
 Montador de campanhas do Google Ads para barbearia: preenchimento por voz ou texto com o Gemini, Performance Max ou Pesquisa, gerador de foto, botões de copiar, editor de até 20 imagens, campanhas salvas no aparelho nos tamanhos do Google, logo, vídeos e exportação CSV para o Google Ads Editor.
 
+## Página da marca
+Aba **Marca**: pesquisa de palavras-chave, estrutura e texto de uma única página (title, meta, H1, alt, menu interno e dados locais), publicada em `docs/marca/` com um token do GitHub. Nenhuma posição no Google é garantida; revise antes de publicar.
+
 ## Usar
 Abra `index.html` no navegador, ou publique no GitHub Pages (Settings → Pages → branch `main`, pasta `/docs`).
 

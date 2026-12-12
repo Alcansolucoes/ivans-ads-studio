@@ -376,7 +376,8 @@ const TELAS = {
   inicio: ['Início', 'Monte, simule e exporte campanhas'],
   criar: ['Nova campanha', 'Passos 1 e 2: tráfego e serviço'],
   criativos: ['Estúdio criativo', 'Passo 3: foto, tema e formato'],
-  publicar: ['Publicar', 'Revise e exporte']
+  publicar: ['Publicar', 'Revise e exporte'],
+  conteudo: ['Minha marca', 'Pesquisar, planejar e produzir']
 };
 function ir(t) {
   document.querySelectorAll('.tela').forEach(e => e.hidden = e.dataset.tela !== t);
