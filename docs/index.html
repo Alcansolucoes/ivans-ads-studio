@@ -180,11 +180,57 @@
 <p class="nota">A campanha sai pausada. No Editor: Conta → Importar → De arquivo, e confira as colunas. Envie imagens e logo, e defina local, raio e lances antes de ativar. Este app não publica nem cobra nada.</p>
 </section>
 </div>
+<div class="tela" data-tela="conteudo">
+<section>
+<h2><i class="passo">01</i> Pesquisar</h2>
+<p class="nota">Descubra temas que seus clientes procuram no Google e nas IAs.</p>
+<label>Assunto<input id="seo-assunto" placeholder="Ex.: barbearia em Cafelândia"></label>
+<label class="marca"><input type="checkbox" id="seo-web" checked> Consultar o Google (pode ser cobrado)</label>
+<button id="seo-pesquisar">Pesquisar palavras-chave</button>
+<p id="seo-estado1" role="status"></p>
+<div id="seo-palavras"></div>
+<p class="nota">São sugestões da IA, sem número de buscas. Para volume real, use o Planejador de palavras-chave do Google Ads.</p>
+</section>
+<section>
+<h2><i class="passo">02</i> Planejar</h2>
+<p class="nota">Marque as palavras acima. O plano define as partes da sua página e quando revisar.</p>
+<label>Revisar a página a cada<select id="seo-freq"><option value="30">30 dias</option><option value="15">15 dias</option><option value="90">90 dias</option></select></label>
+<button id="seo-planejar">Montar estrutura</button>
+<p id="seo-estado2" role="status"></p>
+<div id="seo-plano"></div>
+</section>
+<section>
+<h2><i class="passo">03</i> Produzir</h2>
+<label class="marca"><input type="checkbox" id="seo-aprovar" checked> Revisar antes de publicar</label>
+<button id="seo-escrever">✍️ Escrever minha página</button>
+<p id="seo-estado3" role="status"></p>
+<div id="seo-editor" hidden>
+<label>Título SEO (tag title)<input id="art-title"></label>
+<label>Meta descrição<textarea id="art-meta" rows="3"></textarea></label>
+<label>H1<input id="art-h1"></label>
+<label>Texto (## parte, ### pergunta)<textarea id="art-corpo" rows="18"></textarea></label>
+<label>Texto alternativo da foto (alt)<input id="art-alt"></label>
+<p class="nota">A foto é a selecionada em Criativos.</p>
+<ul id="seo-check" class="checagem"></ul>
+<div class="duas"><button id="art-publicar">Aprovar e publicar</button><button id="art-baixar" class="borda">Baixar HTML</button></div>
+<p id="seo-link" class="ok" hidden></p>
+</div>
+</section>
+<section>
+<details><summary>Publicação automática (GitHub)</summary>
+<label>Repositório<input id="gh-repo" value="Alcansolucoes/ivans-ads-studio"></label>
+<label>Endereço do site<input id="gh-site" value="https://alcansolucoes.github.io/ivans-ads-studio/"></label>
+<label>Token do GitHub<input id="gh-token" type="password" autocomplete="off"></label>
+<p class="nota">Crie em <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained tokens</a>: escolha só este repositório e a permissão <b>Contents: Read and write</b>. Fica salvo só neste navegador. Não envie a ninguém.</p>
+</details>
+</section>
+</div>
 </main>
 <nav>
-<button data-ir="inicio"><b>🏠</b>Início</button><button data-ir="criar"><b>➕</b>Criar</button><button data-ir="criativos"><b>🎨</b>Criativos</button><button data-ir="publicar"><b>🚀</b>Publicar</button>
+<button data-ir="inicio"><b>🏠</b>Início</button><button data-ir="criar"><b>➕</b>Criar</button><button data-ir="criativos"><b>🎨</b>Criativos</button><button data-ir="publicar"><b>🚀</b>Publicar</button><button data-ir="conteudo"><b>⭐</b>Marca</button>
 </nav>
 <script src="modelos.js"></script>
 <script src="app.js"></script>
+<script src="conteudo.js"></script>
 </body>
 </html>
