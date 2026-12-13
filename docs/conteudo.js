@@ -203,7 +203,18 @@ async function publicar() {
   if (!$('url').value.trim()) preencher({ url: site() + 'marca/' });
   return `No ar em alguns minutos: ${site()}marca/`;
 }
-$('art-publicar').onclick = () => pagina && ocupado($('art-publicar'), 'seo-estado3', 'Publicando…', publicar);
+$('art-publicar').onclick = () => {
+  if (!pagina) return;
+  // O CSV baixa no mesmo toque; se faltar algo na campanha, a página é publicada assim mesmo
+  if (!$('url').value.trim() && $('gh-token').value.trim()) preencher({ url: site() + 'marca/' });
+  const motivo = gerarCsv({ automatico: true });
+  const nota = motivo ? `CSV não baixado: ${motivo}` : 'CSV da campanha baixado.';
+  ocupado($('art-publicar'), 'seo-estado3', 'Publicando…', async () => {
+    try { return `${await publicar()}\n${nota}`; }
+    catch (e) { throw new Error(`${e.message}\n${nota}`); }
+  });
+};
+$('art-csv').onclick = () => gerarCsv();
 $('art-baixar').onclick = () => pagina && salvar(new Blob([montarPagina(pagina.imagem)], { type: 'text/html' }), 'pagina-da-marca.html');
 
 renderPalavras(); renderPlano(); abrirPagina();
