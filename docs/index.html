@@ -51,7 +51,7 @@
 <p class="nota">Crie em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Fica só neste navegador. O uso pode ser cobrado pelo Google.</p>
 <label>Modelo<input id="modelo" value="gemini-3.8-flash"></label>
 <label class="btn borda">Importar meus dados (.json)<input type="file" id="importar" accept=".json" hidden></label>
-<div id="salvas"></div>
+<p class="nota">As campanhas do arquivo aparecem em Criar, no Passo 2.</p>
 </details>
 </section>
 </div>
@@ -82,6 +82,9 @@
 <h2>✨ Passo 2 · Serviço e modelos prontos</h2>
 <p class="nota">Toque num serviço: público, palavras, negativas e textos preenchem sozinhos.</p>
 <div id="servicos"></div>
+<div id="importadas"></div>
+<label class="btn borda">📂 Importar campanhas (.json)<input type="file" id="importar2" accept=".json" hidden></label>
+<button id="limparimportadas" class="borda" hidden>Apagar campanhas importadas</button>
 <label>Serviço<input id="servico"></label>
 <label>Preço do serviço (R$)<input id="preco" inputmode="decimal" placeholder="Ex.: 35,00"></label>
 <p id="aplicado" class="ok" hidden></p>
@@ -137,13 +140,16 @@
 <section>
 <h2>Preview do formato</h2>
 <div id="abas">
-<button data-f="1080x1080">Feed 1:1</button><button data-f="1080x1920">Stories 9:16</button><button data-f="pesquisa">Pesquisa/Maps</button>
+<button data-f="1080x1080">Feed 1:1</button><button data-f="1080x1920">Stories 9:16</button><button data-f="1200x628">Paisagem</button><button data-f="960x1200">Retrato</button><button data-f="pesquisa">Pesquisa/Maps</button>
 </div>
 <div id="busca" hidden><p class="nota">🔍 <span id="b-termo"></span></p><div><canvas id="b-foto" width="200" height="200"></canvas><div><small>Patrocinado · <span id="b-nome"></span></small><h4 id="b-titulo"></h4><p id="b-desc"></p></div></div></div>
 <div id="arte-area"><canvas id="tela"></canvas><p class="nota">Arraste a foto para enquadrar.</p><button id="baixar">Baixar arte</button></div>
 <div id="editor" hidden>
 <p id="pequena" class="erro"></p>
+<label class="marca"><input type="checkbox" id="pronta"> Esta foto já é uma arte pronta (não escrever por cima)</label>
 <details><summary>Ajustar foto</summary>
+<p id="ajustando" class="ok"></p>
+<label class="marca"><input type="checkbox" id="inteira"> Mostrar a foto inteira neste formato (sem cortar)</label>
 <label>Zoom<input type="range" id="zoom" min="1" max="3" step="0.01"></label>
 <label>Posição horizontal<input type="range" id="x" min="0" max="1" step="0.01"></label>
 <label>Posição vertical<input type="range" id="y" min="0" max="1" step="0.01"></label>
@@ -177,6 +183,7 @@
 </section>
 <section>
 <h2>📤 Levar para o Google Ads</h2>
+<p id="csv-feito" class="ok" hidden></p>
 <button id="csv">Baixar CSV para o Google Ads Editor</button>
 <p class="nota">A campanha sai pausada. No Editor: Conta → Importar → De arquivo, e confira as colunas. Envie imagens e logo, e defina local, raio e lances antes de ativar. Este app não publica nem cobra nada.</p>
 </section>
@@ -214,6 +221,8 @@
 <p class="nota">A foto é a selecionada em Criativos.</p>
 <ul id="seo-check" class="checagem"></ul>
 <div class="duas"><button id="art-publicar">Aprovar e publicar</button><button id="art-baixar" class="borda">Baixar HTML</button></div>
+<button id="art-csv" class="borda">Baixar CSV da campanha</button>
+<p class="nota">O CSV é o da campanha aberta em Criar. Ao aprovar, ele baixa junto, se ainda não tiver sido gerado.</p>
 <p id="seo-link" class="ok" hidden></p>
 </div>
 </section>

@@ -69,3 +69,8 @@ nav button{margin:0;background:none;color:var(--mut);font-size:.82rem;padding:8p
 .item{border-top:1px solid var(--borda);padding:8px 0}.item small{display:block;color:var(--mut)}.item button{padding:9px}
 .checagem{list-style:none;padding:0;font-size:.9rem}
 #seo-estado1,#seo-estado2,#seo-estado3{white-space:pre-line}
+#importadas>div{display:flex;gap:6px;align-items:stretch}
+#importadas button{margin:4px 0;background:var(--campo);color:var(--fg);border:2px solid var(--borda);text-align:left}
+#importadas button.ativa{border-color:var(--v)}#importadas small{display:block;color:var(--v);font-weight:400}
+#importadas button+button{width:48px;flex:none;text-align:center;color:#dc2626}
+#abas{flex-wrap:wrap}#abas button{flex:1 0 30%;width:auto}

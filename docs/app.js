@@ -43,37 +43,78 @@ function conferir() {
 }
 $('tipo').addEventListener('change', conferir);
 
-// Importa o arquivo de dados do projeto
-$('importar').onchange = async e => {
+// Importa o arquivo de dados e guarda as campanhas para o Passo 2
+let importadas = null;
+try { importadas = JSON.parse(ler('ads_importadas')); } catch {}
+async function importar(e) {
+  const arquivo = e.target.files[0];
+  e.target.value = '';
+  if (!arquivo) return;
   try {
-    const bruto = JSON.parse(await e.target.files[0].text());
-    const d = bruto.colecoes.campanhas[0].dados;
-    const todas = [d.campanha, ...(d.campanhas || [])].filter(Boolean);
-    const usar = c => {
-      const f = (d.filiais || []).find(f => f.id === c.filialId) || {};
-      preencher({
-        tipo: c.tipo || 'pesquisa', barbearia: d.barbearia, empresa: d.barbearia, servico: c.servico || c.nome.split('—')[0].replace('Campanha', '').trim(),
-        local: f.endereco, orcamento: c.orcamentoDia, raio: c.raioKm,
-        titulos: c.titulos.map(t => t.trim()), descricoes: c.descricoes, publico: c.publico, longos: c.longos || [], temas: c.temas || [],
-        whatsapp: f.whatsapp, instagram: f.instagram, objetivo: c.objetivo, preco: dinheiro(d.precos?.[c.servicoId]),
-        keywords: c.keywords, negativas: c.negativas
-      });
-    };
-    $('salvas').replaceChildren(...todas.map(c => {
-      const b = document.createElement('button');
-      b.className = 'borda'; b.textContent = c.nome; b.onclick = () => usar(c);
-      return b;
-    }));
-    usar(todas[0]);
+    const d = JSON.parse(await arquivo.text()).colecoes.campanhas[0].dados;
+    const todas = [d.campanha, ...(d.campanhas || [])].filter(c => c?.nome);
+    if (!todas.length) throw new Error();
+    importadas = { barbearia: d.barbearia, filiais: d.filiais || [], precos: d.precos || {}, campanhas: todas };
+    gravar('ads_importadas', JSON.stringify(importadas));
     precos = { ...precos, ...d.precos }; gravar('ads_precos', JSON.stringify(precos));
+    usarImportada(todas[0]);
     const cr = d.criativo || {};
     preencher({ chamada: cr.chamada, tag: cr.tagTexto?.trim() });
     if (temas[cr.tema]) escolherTema(cr.tema);
     if (cr.foto?.startsWith('data:image/') && !fotos.length) {
       const img = new Image(); img.src = cr.foto; await img.decode(); fotos.push(novo(img)); abrir(0);
     }
+    ir('criar');
+    $('importadas').scrollIntoView({ block: 'center' });
   } catch { alert('Não consegui ler esse arquivo.'); }
+}
+$('importar').onchange = $('importar2').onchange = importar;
+const servicoDe = c => c.servico || c.nome.split('—')[0].replace('Campanha', '').trim();
+function usarImportada(c) {
+  const d = importadas, f = d.filiais.find(f => f.id === c.filialId) || {};
+  idAtual = null;
+  preencher({
+    tipo: c.tipo || 'pesquisa', barbearia: d.barbearia, empresa: d.barbearia, servico: servicoDe(c),
+    local: f.endereco, orcamento: c.orcamentoDia, raio: c.raioKm,
+    titulos: (c.titulos || []).map(t => t.trim()), descricoes: c.descricoes || [], publico: c.publico || [], longos: c.longos || [], temas: c.temas || [],
+    whatsapp: f.whatsapp, instagram: f.instagram, objetivo: c.objetivo, preco: dinheiro(d.precos[c.servicoId]),
+    keywords: c.keywords || [], negativas: c.negativas || [], chamada: '', tag: ''
+  });
+  ultimoModelo = assinatura(); gravar('ads_ultimo', ultimoModelo);
+}
+function renderImportadas() {
+  const tem = !!importadas?.campanhas.length;
+  $('servicos').hidden = tem; $('limparimportadas').hidden = !tem;
+  $('importadas').replaceChildren(...(tem ? importadas.campanhas : []).map(c => {
+    const linha = document.createElement('div'), b = document.createElement('button'), x = document.createElement('button');
+    const feito = csvFeito(servicoDe(c));
+    b.textContent = (feito ? '📄✅ ' : '') + c.nome;
+    if (feito) { const s = document.createElement('small'); s.textContent = `CSV gerado em ${feito}`; b.append(s); }
+    b.className = $('servico').value === servicoDe(c) ? 'ativa' : '';
+    b.onclick = () => {
+      const temTexto = linhas('titulos').length || linhas('descricoes').length;
+      if (temTexto && assinatura() !== ultimoModelo && !confirm('Trocar os textos da tela? Salve com 💾 antes, se quiser guardar as edições.')) return;
+      usarImportada(c);
+    };
+    x.textContent = '×'; x.setAttribute('aria-label', 'Excluir ' + c.nome);
+    x.onclick = () => {
+      if (!confirm(`Excluir "${c.nome}" da lista?`)) return;
+      importadas.campanhas = importadas.campanhas.filter(o => o !== c);
+      gravar('ads_importadas', JSON.stringify(importadas)); renderImportadas();
+    };
+    linha.append(b, x); return linha;
+  }));
+}
+$('limparimportadas').onclick = () => {
+  if (!confirm('Apagar a lista importada? Os modelos por serviço voltam a aparecer.')) return;
+  importadas = null; gravar('ads_importadas', 'null'); renderImportadas();
 };
+
+// CSVs já gerados, para não repetir anúncio
+let csvs = {};
+try { csvs = JSON.parse(ler('ads_csv')) || {}; } catch {}
+const chaveCsv = s => (s || '').trim().toLowerCase();
+function csvFeito(servico) { return csvs[chaveCsv(servico)]; }
 
 $('gerar').onclick = async () => {
   const chave = $('chave').value.trim();
@@ -138,7 +179,31 @@ else {
 const fotos = []; let atual = -1;
 const MAX_FOTOS = 20;
 const AJUSTES = ['zoom','x','y','brilho','contraste','saturacao'];
-const novo = img => ({ img, zoom: 1, x: .5, y: .5, brilho: 1, contraste: 1, saturacao: 1, giro: 0 });
+const DO_FORMATO = ['zoom','x','y'];
+const chaveDe = (W, H) => (W / H).toFixed(2);
+const chaveAtual = () => formato === 'pesquisa' ? '1.00' : chaveDe(...formato.split('x').map(Number));
+const medidas = f => f.giro % 180 !== 0 ? [f.img.naturalHeight, f.img.naturalWidth] : [f.img.naturalWidth, f.img.naturalHeight];
+// Cada formato tem seu próprio enquadramento; se o corte fosse grande, começa com a foto inteira
+function enquadre(f, W, H) {
+  const chave = chaveDe(W, H);
+  f.por ||= {};
+  if (!f.por[chave]) {
+    const [iw, ih] = medidas(f), r = (iw / ih) / (W / H);
+    f.por[chave] = { zoom: f.zoom ?? 1, x: f.x ?? .5, y: f.y ?? .5, inteira: Math.min(r, 1 / r) < .8 };
+  }
+  return f.por[chave];
+}
+const enquadreAtual = f => enquadre(f, ...(formato === 'pesquisa' ? [1, 1] : formato.split('x').map(Number)));
+const NOMES = { '1.00': 'Quadrado 1:1', '0.56': 'Stories 9:16', '1.91': 'Paisagem 1,91:1', '0.80': 'Retrato 4:5' };
+function mostrarAjustes() {
+  const f = fotos[atual];
+  if (!f) return;
+  const e = enquadreAtual(f);
+  AJUSTES.forEach(k => $(k).value = DO_FORMATO.includes(k) ? e[k] : f[k]);
+  $('inteira').checked = e.inteira; $('pronta').checked = !!f.pronta;
+  $('ajustando').textContent = `Zoom e posição valem só para: ${NOMES[chaveAtual()]}`;
+}
+const novo = img => ({ img, brilho: 1, contraste: 1, saturacao: 1, giro: 0 });
 const temas = { ouro: ['Ouro Clássico', '#06281c', '#8a6d1f'], verde: ['Verde Barber', '#064e3b', '#059669'], noite: ['Noite Premium', '#0b0b0c', '#3a2c0f'] };
 let tema = 'noite', formato = '1080x1080', logo = null;
 
@@ -167,7 +232,6 @@ function abrir(i) {
   }));
   $('acoes-fotos').hidden = !fotos.length;
   if (i >= 0) {
-    AJUSTES.forEach(k => $(k).value = fotos[i][k]);
     const img = fotos[i].img;
     $('pequena').textContent = Math.min(img.naturalWidth, img.naturalHeight) < 600 ? 'Foto pequena: pode ficar borrada.' : '';
   }
@@ -181,14 +245,20 @@ function compor(c, W, H, arte) {
   const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, c1); g.addColorStop(1, c2);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   if (f) {
-    const deitada = f.giro % 180 !== 0;
-    const iw = deitada ? f.img.naturalHeight : f.img.naturalWidth, ih = deitada ? f.img.naturalWidth : f.img.naturalHeight;
-    const s = Math.max(W / iw, H / ih) * f.zoom;
-    ctx.save();
-    ctx.translate((W - iw * s) * f.x + iw * s / 2, (H - ih * s) * f.y + ih * s / 2);
-    ctx.rotate(f.giro * Math.PI / 180);
-    ctx.drawImage(f.img, -f.img.naturalWidth * s / 2, -f.img.naturalHeight * s / 2, f.img.naturalWidth * s, f.img.naturalHeight * s);
-    ctx.restore();
+    const e = enquadre(f, W, H), [iw, ih] = medidas(f);
+    const pintar = (s, x, y) => {
+      ctx.save();
+      ctx.translate((W - iw * s) * x + iw * s / 2, (H - ih * s) * y + ih * s / 2);
+      ctx.rotate(f.giro * Math.PI / 180);
+      ctx.drawImage(f.img, -f.img.naturalWidth * s / 2, -f.img.naturalHeight * s / 2, f.img.naturalWidth * s, f.img.naturalHeight * s);
+      ctx.restore();
+    };
+    if (e.inteira) {
+      // Fundo: a própria foto escurecida preenche as sobras
+      pintar(Math.max(W / iw, H / ih), .5, .5);
+      ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, W, H);
+    }
+    pintar((e.inteira ? Math.min(W / iw, H / ih) : Math.max(W / iw, H / ih)) * e.zoom, e.x, e.y);
     // Ajuste de cor pixel a pixel (ctx.filter não funciona em todo iPhone)
     if (f.brilho !== 1 || f.contraste !== 1 || f.saturacao !== 1) {
       const d = ctx.getImageData(0, 0, W, H), p = d.data;
@@ -199,7 +269,7 @@ function compor(c, W, H, arte) {
       ctx.putImageData(d, 0, 0);
     }
   }
-  if (!arte) return;
+  if (!arte || f?.pronta) return;
   const sombra = ctx.createLinearGradient(0, H * .45, 0, H);
   sombra.addColorStop(0, 'transparent'); sombra.addColorStop(1, 'rgba(0,0,0,.9)');
   ctx.fillStyle = sombra; ctx.fillRect(0, 0, W, H);
@@ -231,10 +301,17 @@ function desenhar() {
     $('b-titulo').textContent = linhas('titulos')[0] || 'Seu título aparece aqui';
     $('b-desc').textContent = linhas('descricoes')[0] || 'Sua descrição aparece aqui.';
     compor($('b-foto'), 200, 200, false);
-  } else compor($('tela'), ...formato.split('x').map(Number), true);
+  } else compor($('tela'), ...formato.split('x').map(Number), ['1080x1080', '1080x1920'].includes(formato));
+  mostrarAjustes();
 }
 
-AJUSTES.forEach(k => $(k).addEventListener('input', () => { fotos[atual][k] = Number($(k).value); desenhar(); }));
+AJUSTES.forEach(k => $(k).addEventListener('input', () => {
+  const f = fotos[atual];
+  (DO_FORMATO.includes(k) ? enquadreAtual(f) : f)[k] = Number($(k).value);
+  desenhar();
+}));
+$('inteira').onchange = () => { Object.assign(enquadreAtual(fotos[atual]), { inteira: $('inteira').checked, zoom: 1, x: .5, y: .5 }); desenhar(); };
+$('pronta').onchange = () => { fotos[atual].pronta = $('pronta').checked; desenhar(); };
 $('girar').onclick = () => { fotos[atual].giro = (fotos[atual].giro + 90) % 360; desenhar(); };
 function excluirFoto(n) {
   if (!confirm('Excluir esta foto?')) return;
@@ -261,11 +338,12 @@ $('tela').onpointerdown = e => { ultimo = e; $('tela').setPointerCapture(e.point
 $('tela').onpointerup = $('tela').onpointercancel = () => ultimo = null;
 $('tela').onpointermove = e => {
   if (!ultimo || !fotos[atual]) return;
-  const f = fotos[atual], c = $('tela'), escala = c.width / c.clientWidth;
-  const deitada = f.giro % 180 !== 0;
-  const iw = deitada ? f.img.naturalHeight : f.img.naturalWidth, ih = deitada ? f.img.naturalWidth : f.img.naturalHeight;
-  const s = Math.max(c.width / iw, c.height / ih) * f.zoom;
-  const mover = (k, delta, sobra) => { if (sobra > 1) f[k] = Math.min(1, Math.max(0, f[k] - delta / sobra)); $(k).value = f[k]; };
+  const f = fotos[atual], c = $('tela'), q = enquadreAtual(f);
+  // O canvas usa object-fit: contain, então a escala vem da menor razão
+  const escala = 1 / Math.min(c.clientWidth / c.width, c.clientHeight / c.height);
+  const [iw, ih] = medidas(f);
+  const s = (q.inteira ? Math.min(c.width / iw, c.height / ih) : Math.max(c.width / iw, c.height / ih)) * q.zoom;
+  const mover = (k, delta, sobra) => { if (Math.abs(sobra) > 1) q[k] = Math.min(1, Math.max(0, q[k] - delta / sobra)); };
   mover('x', (e.clientX - ultimo.clientX) * escala, iw * s - c.width);
   mover('y', (e.clientY - ultimo.clientY) * escala, ih * s - c.height);
   ultimo = e; desenhar();
@@ -339,17 +417,21 @@ $('addlink').onclick = () => {
 $('video').onchange = e => { const f = e.target.files[0]; if (f) player(URL.createObjectURL(f), f.name); e.target.value = ''; };
 
 // ---------- CSV do Google Ads Editor ----------
-$('csv').onclick = () => {
-  if ($('tipo').value === 'video') return alert('YouTube / Display não sai em CSV. Crie no Google Ads e use os botões Copiar.');
+// Devolve '' se baixou o CSV, ou o motivo de não ter baixado
+function gerarCsv({ automatico } = {}) {
+  const recusa = m => { if (!automatico) alert(m); return m; };
+  if ($('tipo').value === 'video') return recusa('YouTube / Display não sai em CSV. Crie no Google Ads e use os botões Copiar.');
   const pmax = $('tipo').value === 'pmax';
   const t = linhas('titulos'), d = linhas('descricoes'), l = linhas('longos'), k = linhas('keywords');
   const url = $('url').value.trim();
-  if (conferir().length) return alert('Corrija os avisos em vermelho antes de exportar.');
-  if (t.length < 3 || d.length < 2) return alert('Precisa de 3 títulos e 2 descrições.');
+  if (conferir().length) return recusa('Corrija os avisos em vermelho antes de exportar.');
+  if (t.length < 3 || d.length < 2) return recusa('Precisa de 3 títulos e 2 descrições.');
   if (pmax && (!l.length || !$('empresa').value.trim() || !t.some(x => x.length <= 15) || !d.some(x => x.length <= 60)))
-    return alert('Performance Max pede: nome da empresa, 1 título longo, 1 título com até 15 letras e 1 descrição com até 60.');
-  if (!pmax && !k.length) return alert('Precisa de 1 palavra-chave.');
-  if (!url.startsWith('https://')) return alert('Informe a URL do seu site, começando com https://');
+    return recusa('Performance Max pede: nome da empresa, 1 título longo, 1 título com até 15 letras e 1 descrição com até 60.');
+  if (!pmax && !k.length) return recusa('Precisa de 1 palavra-chave.');
+  if (!url.startsWith('https://')) return recusa('Informe a URL do seu site, começando com https://');
+  const antes = csvFeito($('servico').value);
+  if (antes && (automatico || !confirm(`Você já gerou o CSV de "${$('servico').value}" em ${antes}. Importar de novo pode repetir o anúncio. Gerar mesmo assim?`))) return `CSV já gerado em ${antes}.`;
   const campanha = `${$('barbearia').value || $('empresa').value || 'Barbearia'} - ${$('servico').value}`, grupo = $('servico').value;
   const base = { Campaign: campanha, 'Campaign Type': pmax ? 'Performance Max' : 'Search', 'Campaign Daily Budget': $('orcamento').value, 'Campaign Status': 'Paused' };
   const textos = { 'Final URL': url };
@@ -370,8 +452,12 @@ $('csv').onclick = () => {
   // Células que começam com = + - @ são neutralizadas (evita fórmulas em planilhas)
   const cel = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
   const csv = [cab, ...rows.map(r => cab.map(c => r[c]))].map(l => l.map(cel).join(',')).join('\r\n');
-  salvar(new Blob(['﻿' + csv], { type: 'text/csv' }), 'campanha-google-ads.csv');
-};
+  salvar(new Blob(['﻿' + csv], { type: 'text/csv' }), `campanha-${chaveCsv($('servico').value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-') || 'google-ads'}.csv`);
+  csvs[chaveCsv($('servico').value)] = new Date().toLocaleDateString('pt-BR'); gravar('ads_csv', JSON.stringify(csvs));
+  renderImportadas(); listarCampanhas(); atualizar();
+  return '';
+}
+$('csv').onclick = () => gerarCsv();
 // ---------- Telas ----------
 const TELAS = {
   inicio: ['Início', 'Monte, simule e exporte campanhas'],
@@ -572,6 +658,8 @@ function renderTipos() {
 
 // ---------- Início, revisão e botões ----------
 function atualizar() {
+  const feito = csvFeito($('servico').value);
+  $('csv-feito').hidden = !feito; $('csv-feito').textContent = `📄✅ CSV desta campanha já gerado em ${feito}.`;
   $('avatar').textContent = ($('barbearia').value || 'I')[0].toUpperCase();
   $('r-tipo').textContent = $('tipo').selectedOptions[0].textContent;
   renderTipos();
@@ -688,7 +776,7 @@ async function listarCampanhas() {
   $('campanhas').replaceChildren(...todas.sort((a, b) => b.data - a.data).map(r => {
     const item = document.createElement('div'), info = document.createElement('p'), n = document.createElement('b'), d = document.createElement('small');
     const abrirB = document.createElement('button'), apagar = document.createElement('button'), botoes = document.createElement('div');
-    n.textContent = r.nome; d.textContent = ` · ${new Date(r.data).toLocaleDateString('pt-BR')} · ${r.fotos.length} foto(s)`;
+    n.textContent = (csvFeito(r.campos.servico) ? '📄✅ ' : '') + r.nome; d.textContent = ` · ${new Date(r.data).toLocaleDateString('pt-BR')} · ${r.fotos.length} foto(s)`;
     info.append(n, d);
     abrirB.textContent = 'Abrir'; abrirB.onclick = () => abrirCampanha(r.id);
     apagar.textContent = '🗑 Excluir'; apagar.className = 'borda';
@@ -715,9 +803,9 @@ $('novacampanha').onclick = () => {
 
 // preencher() passa a atualizar também as listas e cartões
 const preencherBase = preencher;
-preencher = obj => { preencherBase(obj); renderListas(); renderServicos(); renderBanco(); };
+preencher = obj => { preencherBase(obj); renderListas(); renderServicos(); renderBanco(); renderImportadas(); };
 
-renderListas(); renderServicos(); renderBanco();
+renderListas(); renderServicos(); renderBanco(); renderImportadas();
 escolherTema(temas[ler('ads_tema')] ? ler('ads_tema') : 'noite');
 conferir();
 ir('inicio');
