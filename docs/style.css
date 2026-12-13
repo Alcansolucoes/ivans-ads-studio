@@ -69,8 +69,16 @@ nav button{margin:0;background:none;color:var(--mut);font-size:.82rem;padding:8p
 .item{border-top:1px solid var(--borda);padding:8px 0}.item small{display:block;color:var(--mut)}.item button{padding:9px}
 .checagem{list-style:none;padding:0;font-size:.9rem}
 #seo-estado1,#seo-estado2,#seo-estado3{white-space:pre-line}
-#importadas>div{display:flex;gap:6px;align-items:stretch}
-#importadas button{margin:4px 0;background:var(--campo);color:var(--fg);border:2px solid var(--borda);text-align:left}
-#importadas button.ativa{border-color:var(--v)}#importadas small{display:block;color:var(--v);font-weight:400}
-#importadas button+button{width:48px;flex:none;text-align:center;color:#dc2626}
+#importadas{display:flex;gap:10px;overflow-x:auto;padding:8px 2px}
+#importadas>div{position:relative;flex:0 0 132px;display:flex}
+#importadas button{margin:0;background:var(--campo);color:var(--fg);border:2px solid var(--borda);font-size:.9rem;overflow-wrap:anywhere}
+#importadas b{display:block;font-size:2.2rem}#importadas small{display:block;color:var(--v);font-weight:400}
+#importadas button.ativa,#temas-seo button.ativa{border-color:var(--v)}
+#importadas button+button{position:absolute;top:-6px;right:-4px;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:#dc2626;color:#fff;line-height:1}
+.subabas{display:flex;gap:8px;margin:14px 0}.subabas button{margin:0;background:var(--card);color:var(--mut);border:1px solid var(--borda)}
+.subabas button.ativa{background:var(--v);color:#fff}
+#temas-seo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#temas-seo button{margin:0;background:var(--campo);color:var(--fg);border:2px solid var(--borda);font-size:.85rem;padding:12px 4px}
+#temas-seo b{display:block;font-size:2rem}
+.guia li{margin-bottom:12px}
 #abas{flex-wrap:wrap}#abas button{flex:1 0 30%;width:auto}

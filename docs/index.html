@@ -80,7 +80,7 @@
 </section>
 <section>
 <h2>✨ Passo 2 · Serviço e modelos prontos</h2>
-<p class="nota">Toque num serviço: público, palavras, negativas e textos preenchem sozinhos.</p>
+<p class="nota">Toque num quadrado: público, palavras, negativas e textos preenchem sozinhos.</p>
 <div id="servicos"></div>
 <div id="importadas"></div>
 <label class="btn borda">📂 Importar campanhas (.json)<input type="file" id="importar2" accept=".json" hidden></label>
@@ -189,6 +189,38 @@
 </section>
 </div>
 <div class="tela" data-tela="conteudo">
+<div class="subabas"><button data-sub="pagina" class="ativa">Minha página</button><button data-sub="seo">SEO Barbearia</button></div>
+<div data-painel="seo" hidden>
+<section class="trafego"><small>SEO BARBEARIA</small><h2>Seja encontrado no Google</h2><p>Escolha um tema, crie a página e publique seguindo os passos.</p></section>
+<section>
+<h2>Passo 1 · Escolha o tema</h2>
+<div id="temas-seo"></div>
+<p class="nota">Ao tocar, o tema vai para "Pesquisar" na aba Minha página.</p>
+</section>
+<section>
+<h2>Passo 2 · Criar a página</h2>
+<ol class="guia">
+<li>Em <b>Minha página</b>, toque em <b>Pesquisar palavras-chave</b> e marque as que combinam.</li>
+<li>Toque em <b>Montar estrutura</b> e depois em <b>Escrever minha página</b>.</li>
+<li>Revise tudo. Apague o que não for verdade, como horário, preço ou serviço.</li>
+<li>Escolha a foto em <b>Criativos</b>.</li>
+</ol>
+</section>
+<section>
+<h2>Passo 3 · Como publicar</h2>
+<ol class="guia">
+<li>No fim de <b>Minha página</b>, abra <b>Publicação automática (GitHub)</b> e cole seu token.</li>
+<li>Toque em <b>Aprovar e publicar</b>. A página fica em <b>/marca/</b> depois de alguns minutos.</li>
+<li>No <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console</a>, adicione o endereço da página como <b>Prefixo do URL</b> e escolha a verificação por <b>Tag HTML</b>.</li>
+<li>Copie só o código que está em <b>content="..."</b>, cole no campo abaixo e publique a página de novo. Depois toque em <b>Verificar</b>.</li>
+<li>No Search Console, cole o endereço na busca do topo e toque em <b>Solicitar indexação</b>.</li>
+<li>Coloque o endereço no <a href="https://business.google.com" target="_blank" rel="noopener">Perfil da Empresa no Google</a> e na bio do Instagram.</li>
+</ol>
+<label>Código do Search Console<input id="seo-verificacao" placeholder="Cole só o código"></label>
+<p class="nota">O Google decide quando e em que posição a página aparece. Não há garantia.</p>
+</section>
+</div>
+<div data-painel="pagina">
 <section>
 <h2><i class="passo">01</i> Pesquisar</h2>
 <p class="nota">Descubra temas que seus clientes procuram no Google e nas IAs.</p>
@@ -234,6 +266,7 @@
 <p class="nota">Crie em <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained tokens</a>: escolha só este repositório e a permissão <b>Contents: Read and write</b>. Fica salvo só neste navegador. Não envie a ninguém.</p>
 </details>
 </section>
+</div>
 </div>
 </main>
 <nav>
