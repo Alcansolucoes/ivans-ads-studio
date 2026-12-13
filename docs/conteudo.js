@@ -17,6 +17,8 @@ const br = d => d.split('-').reverse().join('/');
 const slugar = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto) e.textContent = texto; if (classe) e.className = classe; return e; };
 
+const COTA = 'sua chave da API está sem cota. A assinatura do app Gemini não vale para a chave: ative o faturamento no Google AI Studio ou tente amanhã.';
+let semBusca = false;
 async function gemini(prompt, comBusca) {
   const chave = $('chave').value.trim();
   if (!chave) throw new Error('Cole sua chave do Gemini na aba Início.');
@@ -28,7 +30,11 @@ async function gemini(prompt, comBusca) {
     });
     return { r, j: await r.json() };
   };
-  const { r, j } = await chamar(comBusca);
+  let { r, j } = await chamar(comBusca);
+  // Sem cota para consultar o Google, tenta de novo sem a consulta
+  semBusca = comBusca && r.status === 429;
+  if (semBusca) ({ r, j } = await chamar(false));
+  if (r.status === 429) throw new Error(COTA);
   if (!r.ok) throw new Error(j.error?.message || r.status);
   const t = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
   const ini = t.indexOf('{'), fim = t.lastIndexOf('}');
@@ -58,7 +64,7 @@ $('seo-pesquisar').onclick = () => ocupado($('seo-pesquisar'), 'seo-estado1', 'P
 Foco: fortalecer e tornar conhecida esta marca na região. Sugira 12 palavras-chave em português do Brasil que um cliente local digitaria no Google ou perguntaria a uma IA (inclua perguntas).
 Responda somente JSON: {"palavras":[{"termo":"","intencao":"informar|comparar|agendar","onde":"Google|IA|Google e IA"}]}. Não invente volumes de busca.`, $('seo-web').checked);
   palavras = j.palavras.map((p, i) => ({ termo: String(p.termo), intencao: String(p.intencao), onde: String(p.onde), marcada: i < 4 }));
-  salvarTudo(); renderPalavras(); return 'Marque as que interessam.';
+  salvarTudo(); renderPalavras(); return (semBusca ? 'Feito sem consultar o Google (sem cota para isso). ' : '') + 'Marque as que interessam.';
 });
 
 // 02 Planejar

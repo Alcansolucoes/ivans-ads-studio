@@ -52,9 +52,9 @@ $('importar').onchange = async e => {
     const usar = c => {
       const f = (d.filiais || []).find(f => f.id === c.filialId) || {};
       preencher({
-        tipo: 'pesquisa', barbearia: d.barbearia, empresa: d.barbearia, servico: c.nome.split('—')[0].replace('Campanha', '').trim(),
+        tipo: c.tipo || 'pesquisa', barbearia: d.barbearia, empresa: d.barbearia, servico: c.servico || c.nome.split('—')[0].replace('Campanha', '').trim(),
         local: f.endereco, orcamento: c.orcamentoDia, raio: c.raioKm,
-        titulos: c.titulos.map(t => t.trim()), descricoes: c.descricoes, publico: c.publico, longos: [], temas: [],
+        titulos: c.titulos.map(t => t.trim()), descricoes: c.descricoes, publico: c.publico, longos: c.longos || [], temas: c.temas || [],
         whatsapp: f.whatsapp, instagram: f.instagram, objetivo: c.objetivo, preco: dinheiro(d.precos?.[c.servicoId]),
         keywords: c.keywords, negativas: c.negativas
       });
@@ -65,7 +65,7 @@ $('importar').onchange = async e => {
       return b;
     }));
     usar(todas[0]);
-    precos = d.precos || {}; gravar('ads_precos', JSON.stringify(precos));
+    precos = { ...precos, ...d.precos }; gravar('ads_precos', JSON.stringify(precos));
     const cr = d.criativo || {};
     preencher({ chamada: cr.chamada, tag: cr.tagTexto?.trim() });
     if (temas[cr.tema]) escolherTema(cr.tema);
@@ -102,6 +102,7 @@ Não invente preços, promoções, prêmios, endereços nem promessas.`;
       })
     });
     const res = await r.json();
+    if (r.status === 429) throw new Error('sua chave da API está sem cota. A assinatura do app Gemini não vale para a chave: ative o faturamento no Google AI Studio ou tente amanhã.');
     if (!r.ok) throw new Error(res.error?.message || r.status);
     const { ideias, ...out } = JSON.parse(res.candidates[0].content.parts.filter(p => !p.thought).map(p => p.text || '').join(''));
     const ul = document.createElement('ul');
@@ -476,6 +477,9 @@ $('gerarfoto').onclick = async () => {
   try {
     let { r, j } = await chamar(true);
     if (r.status === 400) ({ r, j } = await chamar(false));
+    if (r.status === 429) throw new Error(/limit: 0\b/.test(j.error?.message)
+      ? 'sua chave está no plano grátis, que não inclui gerar imagem por aqui. Use "Criar no app Gemini" ou ative o faturamento no Google AI Studio.'
+      : 'limite de uso atingido. Tente mais tarde.');
     if (!r.ok) throw new Error(j.error?.message || r.status);
     const parte = j.candidates?.[0]?.content?.parts?.filter(p => p.inlineData && !p.thought).pop();
     if (!parte) throw new Error('O Gemini não devolveu imagem. Mude a descrição e tente de novo.');
@@ -487,6 +491,14 @@ $('gerarfoto').onclick = async () => {
     aviso('Foto criada. Ela está no estúdio acima.');
   } catch (err) { aviso('Erro: ' + err.message); }
   finally { $('gerarfoto').disabled = false; }
+};
+
+$('appgemini').onclick = () => {
+  const pedido = $('fotopedido').value.trim();
+  if (!pedido) return $('fotoestado').textContent = 'Descreva a foto que você quer.';
+  copiar(`Crie uma imagem: ${pedido}. Fotografia realista para anúncio de barbearia, proporção ${$('proporcao').value}, sem texto e sem logotipo.`, $('appgemini'));
+  open('https://gemini.google.com/app', '_blank', 'noopener');
+  $('fotoestado').textContent = 'Descrição copiada. Cole no Gemini, baixe a imagem e volte aqui em "Adicionar fotos".';
 };
 
 // ---------- Serviços e banco de ideias ----------
