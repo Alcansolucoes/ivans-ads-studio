@@ -86,10 +86,11 @@ function renderImportadas() {
   const tem = !!importadas?.campanhas.length;
   $('servicos').hidden = tem; $('limparimportadas').hidden = !tem;
   $('importadas').replaceChildren(...(tem ? importadas.campanhas : []).map(c => {
-    const linha = document.createElement('div'), b = document.createElement('button'), x = document.createElement('button');
-    const feito = csvFeito(servicoDe(c));
-    b.textContent = (feito ? '📄✅ ' : '') + c.nome;
-    if (feito) { const s = document.createElement('small'); s.textContent = `CSV gerado em ${feito}`; b.append(s); }
+    const caixa = document.createElement('div'), b = document.createElement('button'), x = document.createElement('button');
+    const feito = csvFeito(servicoDe(c)), icone = document.createElement('b'), nota = document.createElement('small');
+    icone.textContent = feito ? '📄✅' : iconeDe(c);
+    nota.textContent = feito ? `CSV ${feito}` : c.tipo === 'pmax' ? 'Perf. Max' : 'Pesquisa';
+    b.append(icone, c.nome.replace(/^\d+\s+/, ''), nota);
     b.className = $('servico').value === servicoDe(c) ? 'ativa' : '';
     b.onclick = () => {
       const temTexto = linhas('titulos').length || linhas('descricoes').length;
@@ -102,8 +103,12 @@ function renderImportadas() {
       importadas.campanhas = importadas.campanhas.filter(o => o !== c);
       gravar('ads_importadas', JSON.stringify(importadas)); renderImportadas();
     };
-    linha.append(b, x); return linha;
+    caixa.append(b, x); return caixa;
   }));
+}
+function iconeDe(c) {
+  const t = c.nome.toLowerCase();
+  return [['geral', '🚀'], ['centro', '📍'], ['chegada', '⏱️'], ['tarde', '🌙'], ['idades', '👨‍👦'], ['barba', '🧔'], ['feminino', '💇‍♀️'], ['infantil', '🧒']].find(([p]) => t.includes(p))?.[1] || '💈';
 }
 $('limparimportadas').onclick = () => {
   if (!confirm('Apagar a lista importada? Os modelos por serviço voltam a aparecer.')) return;

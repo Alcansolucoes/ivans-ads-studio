@@ -3,7 +3,7 @@
 const guardado = (k, padrao) => { try { return JSON.parse(ler(k)) ?? padrao; } catch { return padrao; } };
 let palavras = guardado('seo_palavras', []), partes = guardado('seo_partes', []), pagina = guardado('seo_pagina', null);
 const salvarTudo = () => { gravar('seo_palavras', JSON.stringify(palavras)); gravar('seo_partes', JSON.stringify(partes)); gravar('seo_pagina', JSON.stringify(pagina)); };
-['seo-assunto','seo-freq','gh-repo','gh-site','gh-token'].forEach(id => {
+['seo-assunto','seo-freq','seo-verificacao','gh-repo','gh-site','gh-token'].forEach(id => {
   const v = ler('ads_' + id); if (v !== null) $(id).value = v;
   $(id).addEventListener('input', () => gravar('ads_' + id, $(id).value));
 });
@@ -99,7 +99,7 @@ Em perguntas frequentes, use "### " para cada pergunta. Cite a marca e a cidade 
 Não invente preços, horários, prêmios, avaliações, depoimentos, tempo de mercado, estatísticas nem serviços não informados.
 Responda somente JSON: {"title":"até 60 caracteres, com o nome da marca","meta":"entre 120 e 155 caracteres","h1":"","alt":"descrição da foto","corpo":"markdown simples, parágrafos separados por linha em branco, sem H1"}`);
   pagina = { publicado: pagina?.publicado, imagem: pagina?.imagem };
-  for (const k of CAMPOS_PAG) pagina[k] = String(j[k] || '');
+  for (const k of CAMPOS_PAG) pagina[k] = String(j[k] || '').replace(/\*\*/g, '');
   salvarTudo(); abrirPagina();
   if (!$('seo-aprovar').checked) return publicar();
   return 'Rascunho pronto. Revise e toque em Aprovar e publicar.';
@@ -153,6 +153,11 @@ function corpoHtml(md) {
   }).join('\n');
   return `<nav>${menu.join(' · ')}</nav>\n${html}`;
 }
+// Aceita o código puro ou a tag inteira colada do Search Console
+function verificacao() {
+  const v = $('seo-verificacao').value.trim(), codigo = v.match(/content=["']([^"']+)/)?.[1] || v;
+  return codigo ? `\n<meta name="google-site-verification" content="${esc(codigo)}">` : '';
+}
 function montarPagina(imagem) {
   const url = `${site()}marca/`, nome = $('barbearia').value;
   let zap = $('whatsapp').value.replace(/\D/g, '');
@@ -162,7 +167,7 @@ function montarPagina(imagem) {
     ...($('local').value && { address: $('local').value }), ...(zap && { telephone: '+' + zap }),
     ...(/^[\w.]+$/.test(insta) && { sameAs: ['https://instagram.com/' + insta] }), ...(imagem && { image: url + imagem }) }).replace(/</g, '\\u003c');
   return `<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${verificacao()}
 <title>${esc(pagina.title)}</title><meta name="description" content="${esc(pagina.meta)}"><link rel="canonical" href="${esc(url)}">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(pagina.title)}"><meta property="og:description" content="${esc(pagina.meta)}"><meta property="og:url" content="${esc(url)}">${imagem ? `<meta property="og:image" content="${esc(url + imagem)}">` : ''}
 <script type="application/ld+json">${dados}<\/script>
@@ -216,6 +221,26 @@ $('art-publicar').onclick = () => {
 };
 $('art-csv').onclick = () => gerarCsv();
 $('art-baixar').onclick = () => pagina && salvar(new Blob([montarPagina(pagina.imagem)], { type: 'text/html' }), 'pagina-da-marca.html');
+
+// Abas de Minha marca
+function subaba(nome) {
+  document.querySelectorAll('[data-sub]').forEach(b => b.classList.toggle('ativa', b.dataset.sub === nome));
+  document.querySelectorAll('[data-painel]').forEach(p => p.hidden = p.dataset.painel !== nome);
+}
+document.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => subaba(b.dataset.sub));
+const TEMAS_SEO = [['💈', 'Barbearia', 'barbearia'], ['✂️', 'Corte', 'corte de cabelo masculino'], ['🧔', 'Barba', 'barba na barbearia'],
+  ['🧒', 'Infantil', 'corte infantil'], ['💇‍♀️', 'Feminino', 'corte feminino'], ['📍', 'No Centro', 'barbearia no centro']];
+$('temas-seo').replaceChildren(...TEMAS_SEO.map(([icone, nome, assunto]) => {
+  const b = el('button'), i = el('b', icone);
+  b.append(i, nome);
+  b.onclick = () => {
+    const cidade = $('local').value.split(',').pop().split('/')[0].split(' - ')[0].trim();
+    $('seo-assunto').value = cidade ? `${assunto} em ${cidade}` : assunto;
+    gravar('ads_seo-assunto', $('seo-assunto').value);
+    subaba('pagina'); $('seo-assunto').scrollIntoView({ block: 'center' });
+  };
+  return b;
+}));
 
 renderPalavras(); renderPlano(); abrirPagina();
 })();
