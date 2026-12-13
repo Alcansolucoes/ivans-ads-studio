@@ -52,9 +52,9 @@ $('importar').onchange = async e => {
     const usar = c => {
       const f = (d.filiais || []).find(f => f.id === c.filialId) || {};
       preencher({
-        tipo: 'pesquisa', barbearia: d.barbearia, empresa: d.barbearia, servico: c.nome.split('—')[0].replace('Campanha', '').trim(),
+        tipo: c.tipo || 'pesquisa', barbearia: d.barbearia, empresa: d.barbearia, servico: c.servico || c.nome.split('—')[0].replace('Campanha', '').trim(),
         local: f.endereco, orcamento: c.orcamentoDia, raio: c.raioKm,
-        titulos: c.titulos.map(t => t.trim()), descricoes: c.descricoes, publico: c.publico, longos: [], temas: [],
+        titulos: c.titulos.map(t => t.trim()), descricoes: c.descricoes, publico: c.publico, longos: c.longos || [], temas: c.temas || [],
         whatsapp: f.whatsapp, instagram: f.instagram, objetivo: c.objetivo, preco: dinheiro(d.precos?.[c.servicoId]),
         keywords: c.keywords, negativas: c.negativas
       });
@@ -65,7 +65,7 @@ $('importar').onchange = async e => {
       return b;
     }));
     usar(todas[0]);
-    precos = d.precos || {}; gravar('ads_precos', JSON.stringify(precos));
+    precos = { ...precos, ...d.precos }; gravar('ads_precos', JSON.stringify(precos));
     const cr = d.criativo || {};
     preencher({ chamada: cr.chamada, tag: cr.tagTexto?.trim() });
     if (temas[cr.tema]) escolherTema(cr.tema);
