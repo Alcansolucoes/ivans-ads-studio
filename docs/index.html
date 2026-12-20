@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#059669">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Ads Studio IA</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -12,6 +17,7 @@
 <span id="avatar">I</span>
 <div><h1 id="titulo">Início</h1><p id="subtitulo"></p></div>
 <button id="salvar" aria-label="Salvar campanha">💾</button>
+<button id="instalar" hidden aria-label="Instalar o app" title="Instalar o app">⬇️</button>
 <button id="modo" aria-label="Modo claro ou escuro">🌙</button>
 </header>
 <main>
@@ -275,5 +281,12 @@
 <script src="modelos.js"></script>
 <script src="app.js"></script>
 <script src="conteudo.js"></script>
+<script>
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+let pedidoInstalar;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();pedidoInstalar=e;document.getElementById("instalar").hidden=false;});
+document.getElementById("instalar").onclick=async()=>{if(!pedidoInstalar)return;pedidoInstalar.prompt();await pedidoInstalar.userChoice;pedidoInstalar=null;document.getElementById("instalar").hidden=true;};
+addEventListener("appinstalled",()=>{document.getElementById("instalar").hidden=true;});
+</script>
 </body>
 </html>
