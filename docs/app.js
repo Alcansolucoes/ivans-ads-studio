@@ -438,7 +438,7 @@ function gerarCsv({ automatico } = {}) {
   const antes = csvFeito($('servico').value);
   if (antes && (automatico || !confirm(`Você já gerou o CSV de "${$('servico').value}" em ${antes}. Importar de novo pode repetir o anúncio. Gerar mesmo assim?`))) return `CSV já gerado em ${antes}.`;
   const campanha = `${$('barbearia').value || $('empresa').value || 'Barbearia'} - ${$('servico').value}`, grupo = $('servico').value;
-  const base = { Campaign: campanha, 'Campaign Type': pmax ? 'Performance Max' : 'Search', 'Campaign Daily Budget': $('orcamento').value, 'Campaign Status': 'Paused' };
+  const base = { Campaign: campanha, 'Campaign Type': pmax ? 'Performance Max' : 'Search', 'Campaign Daily Budget': $('orcamento').value, 'Bid Strategy Type': pmax ? 'Maximize conversions' : 'Maximize clicks', 'Campaign Status': 'Paused' };
   const textos = { 'Final URL': url };
   t.forEach((v, i) => textos['Headline ' + (i + 1)] = v);
   d.forEach((v, i) => textos['Description ' + (i + 1)] = v);
